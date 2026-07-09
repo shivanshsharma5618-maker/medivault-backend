@@ -29,6 +29,9 @@ public class Medicine {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(columnDefinition = "TEXT")
+    private String aiExplanation;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     @JsonBackReference   // ✅ prevents infinite loop
@@ -58,6 +61,10 @@ public class Medicine {
     }
 
     // --- Getters & Setters ---
+
+    public String getAiExplanation() { return aiExplanation; }
+    public void setAiExplanation(String aiExplanation) { this.aiExplanation = aiExplanation; }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

@@ -1,5 +1,7 @@
 package com.medivault.medivault_backend.ocr;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -15,6 +17,8 @@ public class OcrService {
     @Value("${ocr.space.api-key}")
     private String apiKey;
 
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
     public String extractTextFromImage(MultipartFile file) throws IOException {
         String boundary = "Boundary-" + System.currentTimeMillis();
         URL url = new URL("https://api.ocr.space/parse/image");
@@ -22,23 +26,18 @@ public class OcrService {
 
         connection.setRequestMethod("POST");
         connection.setDoOutput(true);
+        connection.setConnectTimeout(15000);
+        connection.setReadTimeout(30000);
         connection.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
         connection.setRequestProperty("apikey", apiKey);
 
         try (OutputStream output = connection.getOutputStream();
              PrintWriter writer = new PrintWriter(new OutputStreamWriter(output, StandardCharsets.UTF_8), true)) {
 
-            // Add API key field
-            writer.append("--").append(boundary).append("\r\n");
-            writer.append("Content-Disposition: form-data; name=\"apikey\"").append("\r\n");
-            writer.append("\r\n").append(apiKey).append("\r\n");
-
-            // Add language field
             writer.append("--").append(boundary).append("\r\n");
             writer.append("Content-Disposition: form-data; name=\"language\"").append("\r\n");
             writer.append("\r\n").append("eng").append("\r\n");
 
-            // Add file
             writer.append("--").append(boundary).append("\r\n");
             writer.append("Content-Disposition: form-data; name=\"file\"; filename=\"")
                     .append(file.getOriginalFilename()).append("\"").append("\r\n");
@@ -54,28 +53,25 @@ public class OcrService {
             writer.flush();
         }
 
-        // Read response
+        int status = connection.getResponseCode();
+        InputStream stream = status >= 200 && status < 300
+                ? connection.getInputStream()
+                : connection.getErrorStream();
+
         StringBuilder response = new StringBuilder();
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(connection.getInputStream(), StandardCharsets.UTF_8))) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
             String line;
-            while ((line = reader.readLine()) != null) {
-                response.append(line);
-            }
+            while ((line = reader.readLine()) != null) response.append(line);
         }
 
-        // Parse text from JSON response
-        String jsonResponse = response.toString();
-        int textIndex = jsonResponse.indexOf("\"ParsedText\":\"");
-        if (textIndex == -1) return "";
+        // Parse properly with Jackson
+        System.out.println("OCR RAW RESPONSE: " + response.toString());
 
-        int start = textIndex + 14;
-        int end = jsonResponse.indexOf("\"", start);
-        if (end == -1) return "";
+        // Parse properly with Jackson
+        JsonNode root = objectMapper.readTree(response.toString());
+        JsonNode results = root.path("ParsedResults");
+        if (results.isMissingNode() || !results.isArray() || results.isEmpty()) return "";
 
-        return jsonResponse.substring(start, end)
-                .replace("\\r\\n", "\n")
-                .replace("\\n", "\n")
-                .replace("\\t", " ");
+        return results.get(0).path("ParsedText").asText("").trim();
     }
 }

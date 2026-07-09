@@ -25,4 +25,7 @@ public interface MedicineRepository extends JpaRepository<Medicine, Long> {
     long countByUserId(Long userId);
     long countByUserIdAndStatus(Long userId, String status);
     long countByUserIdAndExpiryDateBetween(Long userId, LocalDate start, LocalDate end);
+
+    // Expiry notifications
+    List<Medicine> findByUserIdAndExpiryDateBetween(Long userId, LocalDate start, LocalDate end);
 }

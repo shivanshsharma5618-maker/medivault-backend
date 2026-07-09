@@ -12,12 +12,14 @@ public class MedicineResponse {
     private String status;
     private LocalDateTime createdAt;
     private String imageUrl;
+    private String aiExplanation;
 
     public MedicineResponse() {}
 
     public MedicineResponse(Long id, String name, String dosage,
                             String manufacturer, LocalDate expiryDate,
-                            String status, LocalDateTime createdAt, String imageUrl) {
+                            String status, LocalDateTime createdAt,
+                            String imageUrl, String aiExplanation) {
         this.id = id;
         this.name = name;
         this.dosage = dosage;
@@ -26,6 +28,7 @@ public class MedicineResponse {
         this.status = status;
         this.createdAt = createdAt;
         this.imageUrl = imageUrl;
+        this.aiExplanation = aiExplanation;
     }
 
     public Long getId() { return id; }
@@ -36,4 +39,5 @@ public class MedicineResponse {
     public String getStatus() { return status; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public String getImageUrl() { return imageUrl; }
+    public String getAiExplanation() { return aiExplanation; }
 }

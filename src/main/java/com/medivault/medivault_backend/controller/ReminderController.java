@@ -56,4 +56,12 @@ public class ReminderController {
         reminderService.deleteReminder(id, userDetails.getUsername());
         return ResponseEntity.noContent().build();
     }
+
+    // Get reminders due right now (polled by the frontend for browser notifications)
+    @GetMapping("/api/reminders/due")
+    public ResponseEntity<List<ReminderResponse>> getDueReminders(
+            @AuthenticationPrincipal UserDetails userDetails) {
+        List<ReminderResponse> dueReminders = reminderService.getDueReminders(userDetails.getUsername());
+        return ResponseEntity.ok(dueReminders);
+    }
 }
