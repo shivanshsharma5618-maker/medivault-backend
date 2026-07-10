@@ -9,10 +9,13 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Component
 public class MedicineScheduler {
+
+    private static final ZoneId IST = ZoneId.of("Asia/Kolkata");
 
     private final MedicineRepository medicineRepository;
     private final ReminderRepository reminderRepository;
@@ -23,11 +26,11 @@ public class MedicineScheduler {
         this.reminderRepository = reminderRepository;
     }
 
-    // Runs every day at midnight — marks expired medicines
-    @Scheduled(cron = "0 0 0 * * *")
+    // Runs every day at midnight IST — marks expired medicines
+    @Scheduled(cron = "0 0 0 * * *", zone = "Asia/Kolkata")
     public void updateExpiredMedicines() {
         List<Medicine> medicines = medicineRepository.findAll();
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(IST);
 
         for (Medicine medicine : medicines) {
             if (medicine.getExpiryDate() != null
@@ -40,11 +43,11 @@ public class MedicineScheduler {
         }
     }
 
-    // Runs every day at 8 AM — logs medicines expiring within 30 days
-    @Scheduled(cron = "0 0 8 * * *")
+    // Runs every day at 8 AM IST — logs medicines expiring within 30 days
+    @Scheduled(cron = "0 0 8 * * *", zone = "Asia/Kolkata")
     public void checkExpiryReminders() {
         List<Medicine> medicines = medicineRepository.findAll();
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(IST);
         LocalDate thirtyDaysFromNow = today.plusDays(30);
 
         for (Medicine medicine : medicines) {
@@ -58,11 +61,11 @@ public class MedicineScheduler {
         }
     }
 
-    // Runs every minute — checks due reminders
-    @Scheduled(cron = "0 * * * * *")
+    // Runs every minute — checks due reminders (IST)
+    @Scheduled(cron = "0 * * * * *", zone = "Asia/Kolkata")
     public void checkDueReminders() {
         List<Reminder> activeReminders = reminderRepository.findByActiveTrue();
-        LocalTime now = LocalTime.now().withSecond(0).withNano(0);
+        LocalTime now = LocalTime.now(IST).withSecond(0).withNano(0);
 
         for (Reminder reminder : activeReminders) {
             LocalTime reminderTime = reminder.getReminderTime().withSecond(0).withNano(0);

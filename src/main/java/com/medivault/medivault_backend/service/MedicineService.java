@@ -92,6 +92,7 @@ public class MedicineService {
                 .map(this::toResponse)
                 .collect(Collectors.toList());
     }
+
     @Transactional
     public MedicineResponse updateMedicine(Long medicineId, MedicineRequest request, String username) {
         Medicine medicine = medicineRepository.findById(medicineId)
@@ -262,7 +263,7 @@ public class MedicineService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new NoSuchElementException("User not found"));
 
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Kolkata"));
         LocalDate sevenDaysFromNow = today.plusDays(7);
 
         List<Medicine> expired = medicineRepository.findByUserIdAndStatus(user.getId(), "EXPIRED");

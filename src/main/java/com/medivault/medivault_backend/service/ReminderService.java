@@ -91,7 +91,7 @@ public class ReminderService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new NoSuchElementException("User not found"));
 
-        LocalTime now = LocalTime.now().withSecond(0).withNano(0);
+        LocalTime now = LocalTime.now(java.time.ZoneId.of("Asia/Kolkata")).withSecond(0).withNano(0);
 
         return reminderRepository.findByActiveTrue()
                 .stream()
